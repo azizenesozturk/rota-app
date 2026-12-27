@@ -1,86 +1,63 @@
-# DenDen — Akıllı Hava ve Rota Tavsiyesi
+# DenDen: Akıllı Hava ve Rota Tavsiyesi
 
-Konum, tarih ve aktivitene göre gerçek hava durumu ve yapay zeka destekli, kişiselleştirilmiş seyahat/kamp tavsiyesi veren web uygulaması.
+Gideceğin yeri, tarihi ve aktiviteyi seçersin; gerçek hava tahminini yapay zekâya yorumlatıp "uygun", "dikkatli git" ya da "uygun değil" der.
+**Canlı demo:** [rota-app-alpha.vercel.app](https://rota-app-alpha.vercel.app)
 
-🔗 **Canlı demo:** [rota-app-alpha.vercel.app](https://rota-app-alpha.vercel.app)
-
-## Ne İşe Yarar?
-
-Gideceğin yeri, tarihi ve yapacağın aktiviteyi (kamp, yüzme, yürüyüş, dağ tırmanma, bisiklet, gezi) seçtiğinde:
-
-- O gün/günler için gerçek hava durumu ve deniz/dalga verisini çeker
-- Yapay zekaya bu veriyi yorumlatıp **"git / dikkatli git / gitme"** şeklinde net bir tavsiye üretir
-- Aktiviteye özel pratik öneriler sunar (örn. "su geçirmez çadır kullan", "bugün suya girme")
-- Gün içindeki en uygun saat aralığını gösterir
-- Seçtiğin tarihten daha uygun bir gün varsa, veya yakında daha iyi bir yer varsa otomatik önerir
+| Genel değerlendirme ve aktivite tavsiyesi | Gün gün hava ve uygun saatler |
+|---|---|
+| <img src="docs/tavsiye.png" width="360" alt="Antalya için genel puan, yorum ve kamp tavsiyesi"> | <img src="docs/gunler.png" width="360" alt="Günlere genel bakış ve en uygun saat aralığı"> |
 
 ## Özellikler
 
-- 🌤️ Gerçek zamanlı hava durumu ve deniz verisi ([Open-Meteo](https://open-meteo.com))
-- 🤖 Google Gemini ile üretilen, bağlama duyarlı tavsiyeler
-- 📅 Özel takvim bileşeni ile tarih aralığı seçimi
-- 🏖️ Aktivite bazlı değerlendirme (her aktivite kendi kriterlerine göre değerlendirilir)
-- 📍 Yakın yer önerisi (hava durumu karşılaştırmalı)
-- 📱 Mobil uyumlu, koyu tema arayüz
+- **Altı aktivite:** kamp, yüzme, yürüyüş, dağ tırmanma, bisiklet, gezi; her biri ayrı değerlendirilir
+- **Hava ve deniz tahmini:** sıcaklık, yağış olasılığı, rüzgâr ve dalga; bugünden başlayarak en fazla 16 gün
+- **Yapay zekâ yorumu:** seçilen günlere değinen özet ve hazırlık önerileri
+- **Saat aralıkları:** her gün için uygun ve riskli saatler
+- **Alternatifler:** aynı uzunlukta daha iyi bir tarih varsa önerir, yakındaki yerleri havasına göre sıralar
+- Mobil uyumlu, koyu arayüz
+
+Tavsiyeler bilgi amaçlıdır; yola çıkmadan resmî uyarılara da bakılmalıdır.
 
 ## Teknolojiler
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS
-- **Backend:** Vercel Serverless Functions
-- **Yapay Zeka:** Google Gemini API
-- **Hava Durumu:** Open-Meteo API (ücretsiz, API anahtarı gerektirmez)
-- **Konum Arama:** Nominatim (OpenStreetMap)
+- **Arayüz:** React, TypeScript, Vite, Tailwind CSS
+- **Sunucu:** Vercel Serverless Functions
+- **Yapay zekâ:** Google Gemini API
+- **Hava ve deniz:** [Open-Meteo](https://open-meteo.com)
+- **Yer arama:** Nominatim (OpenStreetMap)
 
 ## Kurulum
 
+Node.js, [Vercel CLI](https://vercel.com/docs/cli) ve ücretsiz bir [Gemini API anahtarı](https://aistudio.google.com/apikey) gerekir.
+
 ```bash
-# Bağımlılıkları kur
 npm install
-
-# .env dosyası oluştur ve Gemini API anahtarını ekle
-echo "GEMINI_API_KEY=senin_api_anahtarin" > .env
-
-# Geliştirme sunucusunu başlat
-npm run dev
 ```
 
-Uygulama `http://localhost:5173` adresinde açılır.
-
-## Ortam Değişkenleri
-
-| Değişken | Açıklama |
-|---|---|
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey)'dan alınan ücretsiz Gemini API anahtarı |
-
-## Proje Yapısı
+Ana klasörde `.env` dosyası oluştur (git'e girmez):
 
 ```
-rota-app/
-├── src/
-│   ├── App.tsx          # Ana uygulama ve arayüz
-│   ├── Calendar.tsx      # Özel takvim bileşeni
-│   ├── weather.ts         # Hava durumu, geocoding ve AI istekleri
-│   └── index.css          # Renk paleti ve global stiller
-├── api/
-│   └── advice.ts          # Gemini AI ile tavsiye üreten serverless function
-└── public/
-    └── logo.png            # Uygulama logosu
+GEMINI_API_KEY=kendi_anahtarin
 ```
 
-## Yol Haritası
+```bash
+npx vercel dev     # arayüz ve tavsiye fonksiyonu birlikte
+```
 
-- [ ] Rota kaydetme sistemiyle entegrasyon
-- [ ] Kullanıcı hesapları ve geçmiş sorgular
-- [ ] Bildirim/hatırlatma sistemi (kaydedilen rotalar için otomatik güncel tahmin)
-- [ ] Daha fazla aktivite tipi
+`npm run dev` yalnızca arayüzü açar; tavsiye üreten `/api/advice` onunla çalışmaz.
 
-## Lisans
+## Proje yapısı
 
-Bu proje kişisel bir projedir.
+```
+src/
+  App.tsx          ana ekran
+  Calendar.tsx     tarih aralığı seçimi
+  date.ts          yerel tarih işlemleri
+  weather.ts       hava, yer arama ve tavsiye istekleri
+api/
+  advice.ts        Gemini ile tavsiye üreten fonksiyon
+```
 
 ## Geliştirici
 
-**Aziz Enes Öztürk**
-
-- GitHub: [@azizenesozturk](https://github.com/azizenesozturk)
-- E-posta: ozturkazizenes@gmail.com
+**Aziz Enes Öztürk** · [GitHub](https://github.com/azizenesozturk) · ozturkazizenes@gmail.com

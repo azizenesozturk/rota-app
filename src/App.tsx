@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { geocodeLocation, fetchWeather, getAiAdvice, getCampStats, getSwimStats, getGenericStats, findNearbyPlaces } from './weather'
 import Calendar from './Calendar'
+import { daysFromToday, toDateStr } from './date'
 
 
 function SwimmerIcon({ className, size = 24 }: { className?: string; size?: number }) {
@@ -96,10 +97,9 @@ function dailyVerdict(rainProb: number, waveHeight: number | null) {
 }
 
 function App() {
-  const todayForInput = new Date().toISOString().slice(0, 10)
   const [location, setLocation] = useState('')
-  const [startDate, setStartDate] = useState('2026-08-05')
-  const [endDate, setEndDate] = useState('2026-08-11')
+  const [startDate, setStartDate] = useState(() => daysFromToday(0))
+  const [endDate, setEndDate] = useState(() => daysFromToday(6))
   const [selectedActivities, setSelectedActivities] = useState<string[]>([])
   const [showActivityMenu, setShowActivityMenu] = useState(false)
   const [expandedCard, setExpandedCard] = useState<string | null>(null)
@@ -175,7 +175,7 @@ useEffect(() => {
 
       const today = new Date()
       today.setHours(0, 0, 0, 0)
-      const todayStr = today.toISOString().slice(0, 10)
+      const todayStr = toDateStr(today)
 
       const fetchStart = startDate < todayStr ? startDate : todayStr
 
@@ -189,7 +189,7 @@ useEffect(() => {
       maxEnd.setDate(maxEnd.getDate() + 15)
       if (fetchEnd > maxEnd) fetchEnd = maxEnd
 
-      const fetchEndStr = fetchEnd.toISOString().slice(0, 10)
+      const fetchEndStr = toDateStr(fetchEnd)
 
       const data = await fetchWeather(loc.latitude, loc.longitude, fetchStart, fetchEndStr)
 
